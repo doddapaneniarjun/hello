@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Landlord's Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================ Home ============================ -->
+  <section class="view is-active" id="view-home">
+    <div class="plate">
+      <p class="eyebrow">A game of deeds, dice and district lines</p>
+      <h1 class="wordmark">Landlord's<span>Table</span></h1>
+      <p class="lede">Forty spaces around the old guild floor. Buy the districts, raise the rents,
+        and outlast everyone else at the table.</p>
+      <div class="stack">
+        <button class="btn btn-primary" id="btn-goto-setup">Play at this table</button>
+        <button class="btn" id="btn-goto-online">Play online</button>
+        <button class="btn btn-quiet" id="btn-goto-rules">Read the house rules</button>
+      </div>
+      <p class="footnote" id="home-net-note"></p>
+    </div>
+  </section>
+
+  <!-- ============================ Setup =========================== -->
+  <section class="view" id="view-setup">
+    <div class="plate plate-wide">
+      <h2 class="screen-title">Seat the table</h2>
+      <p class="lede">Between two and four seats. Anyone you don't fill takes a house player.</p>
+
+      <div class="field">
+        <span class="field-label">Players</span>
+        <div class="segmented" id="seg-total" role="group" aria-label="Number of players">
+          <button data-v="2">2</button><button data-v="3">3</button><button class="on" data-v="4">4</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Of those, human</span>
+        <div class="segmented" id="seg-humans" role="group" aria-label="Number of human players">
+          <button class="on" data-v="1">1</button><button data-v="2">2</button>
+          <button data-v="3">3</button><button data-v="4">4</button>
+        </div>
+        <p class="hint">Humans share this screen and pass it round.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Finish</span>
+        <div class="segmented" id="seg-limit" role="group" aria-label="Game length">
+          <button class="on" data-v="0">Last one standing</button>
+          <button data-v="40">40 rounds</button>
+          <button data-v="60">60 rounds</button>
+        </div>
+        <p class="hint">A round is one turn each. With a limit, the richest holdings win.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Names</span>
+        <div class="seat-list" id="seat-list"></div>
+      </div>
+
+      <div class="stack stack-row">
+        <button class="btn btn-primary" id="btn-start-local">Deal the first turn</button>
+        <button class="btn btn-quiet" data-back="view-home">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Online ========================== -->
+  <section class="view" id="view-online">
+    <div class="plate plate-wide">
+      <h2 class="screen-title">Play online</h2>
+      <p class="lede">One player opens a table and shares the code. Everyone else joins with it.</p>
+
+      <div class="field">
+        <span class="field-label">Your name</span>
+        <input class="text-input" id="online-name" maxlength="14" placeholder="Vasska" />
+      </div>
+
+      <div class="split">
+        <div class="split-half">
+          <h3 class="minor-title">Open a table</h3>
+          <div class="field">
+            <span class="field-label">Seats</span>
+            <div class="segmented" id="seg-online-seats" role="group" aria-label="Seats at the table">
+              <button data-v="2">2</button><button data-v="3">3</button><button class="on" data-v="4">4</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-host">Open table</button>
+        </div>
+        <div class="split-rule" aria-hidden="true"></div>
+        <div class="split-half">
+          <h3 class="minor-title">Join a table</h3>
+          <div class="field">
+            <span class="field-label">Table code</span>
+            <input class="text-input code-input" id="join-code" maxlength="5" placeholder="ABCDE" />
+          </div>
+          <button class="btn" id="btn-join">Take a seat</button>
+        </div>
+      </div>
+      <p class="notice" id="online-error" hidden></p>
+      <div class="stack stack-row">
+        <button class="btn btn-quiet" data-back="view-home">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Lobby =========================== -->
+  <section class="view" id="view-lobby">
+    <div class="plate plate-wide">
+      <h2 class="screen-title">Waiting on the table</h2>
+      <div class="code-display">
+        <span class="field-label">Table code</span>
+        <strong id="lobby-code">—</strong>
+        <button class="btn btn-tiny" id="btn-copy-code">Copy</button>
+      </div>
+      <ul class="lobby-list" id="lobby-list"></ul>
+      <div class="field" id="lobby-host-only" hidden>
+        <span class="field-label">Finish</span>
+        <div class="segmented" id="seg-online-limit" role="group" aria-label="Game length">
+          <button class="on" data-v="0">Last one standing</button>
+          <button data-v="40">40 rounds</button>
+          <button data-v="60">60 rounds</button>
+        </div>
+        <p class="hint">Empty seats take house players when you begin.</p>
+      </div>
+      <div class="stack stack-row">
+        <button class="btn btn-primary" id="btn-ready">I'm ready</button>
+        <button class="btn btn-primary" id="btn-host-start" hidden>Begin the game</button>
+        <button class="btn btn-quiet" id="btn-leave-lobby">Leave</button>
+      </div>
+      <p class="notice" id="lobby-error" hidden></p>
+    </div>
+  </section>
+
+  <!-- ============================ Game ============================ -->
+  <section class="view view-game" id="view-game">
+    <div class="table-wrap">
+      <div class="board" id="board">
+        <div class="board-centre" id="board-centre">
+          <div class="centre-rose" aria-hidden="true"></div>
+
+          <div class="deck deck-fate" id="deck-fate">
+            <span class="deck-label">Turn of Fate</span>
+          </div>
+
+          <div class="dice-tray" id="dice-tray">
+            <div class="die" id="die-1" aria-hidden="true"></div>
+            <div class="die" id="die-2" aria-hidden="true"></div>
+            <p class="tray-caption" id="tray-caption">Roll to begin</p>
+          </div>
+
+          <div class="deck deck-ledger" id="deck-ledger">
+            <span class="deck-label">Guild Ledger</span>
+          </div>
+
+          <div class="pot" id="pot">
+            <span class="pot-label">Commons pot</span>
+            <strong class="pot-value" id="pot-value">₡0</strong>
+          </div>
+
+          <div class="drawn-card" id="drawn-card" hidden>
+            <span class="drawn-kind" id="drawn-kind"></span>
+            <p class="drawn-text" id="drawn-text"></p>
+          </div>
+        </div>
+        <div class="token-layer" id="token-layer"></div>
+      </div>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+      <header class="sidebar-head">
+        <h2 class="sidebar-title">Landlord's Table</h2>
+        <button class="btn btn-tiny btn-quiet" id="btn-quit">Leave game</button>
+      </header>
+      <div class="roster" id="roster"></div>
+      <div class="turn-banner" id="turn-banner"></div>
+      <div class="actions" id="actions"></div>
+      <div class="log-wrap">
+        <h3 class="minor-title">Table talk</h3>
+        <ol class="log" id="log"></ol>
+      </div>
+    </aside>
+  </section>
+
+  <div class="modal-root" id="modal-root" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
