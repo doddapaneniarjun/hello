@@ -34,6 +34,11 @@
 
 * { box-sizing: border-box; }
 
+/* The hidden attribute must beat any class that sets `display`. Without this,
+   rules like `.modal-root { display: grid }` keep hidden elements on screen —
+   and a full-bleed overlay swallows every click on the page behind it. */
+[hidden] { display: none !important; }
+
 html, body {
   height: 100%;
   margin: 0;
