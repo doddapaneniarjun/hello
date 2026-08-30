@@ -2208,12 +2208,14 @@ server.listen(PORT, () => {
       var next = anchor(stops[s], seat);
       var mid = { x: (curr.x + next.x) / 2, y: (curr.y + next.y) / 2 - 15 };
       var dur = reduceMotion ? 1 : (stops.length > 8 ? 95 : 135);
-      var anim = tok.animate([
-        { transform: 'translate(' + curr.x + 'px,' + curr.y + 'px)' },
-        { transform: 'translate(' + mid.x + 'px,' + mid.y + 'px) scale(1.14)', offset: 0.5 },
-        { transform: 'translate(' + next.x + 'px,' + next.y + 'px)' }
-      ], { duration: dur, easing: 'ease-in-out' });
-      await anim.finished.catch(function () {});
+      if (typeof tok.animate === 'function') {
+        var anim = tok.animate([
+          { transform: 'translate(' + curr.x + 'px,' + curr.y + 'px)' },
+          { transform: 'translate(' + mid.x + 'px,' + mid.y + 'px) scale(1.14)', offset: 0.5 },
+          { transform: 'translate(' + next.x + 'px,' + next.y + 'px)' }
+        ], { duration: dur, easing: 'ease-in-out' });
+        await anim.finished.catch(function () {});
+      }
       tok.style.transform = 'translate(' + next.x + 'px,' + next.y + 'px)';
       curr = next;
     }
